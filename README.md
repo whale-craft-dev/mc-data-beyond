@@ -1,6 +1,6 @@
 # mc-data-beyond
 
-**当前版本 `0.1.0` · Minecraft Java 版本数据包**
+**当前版本 `0.1.1` · Minecraft Java 版本数据包**
 
 `@whale-craft/mc-data-beyond` 提供 minecraft-data 尚未收录的 Java 版 Minecraft 协议和静态数据，为 [mineflayer-beyond](https://github.com/whale-craft-dev/mineflayer-beyond) 的运行时兼容层提供统一数据源。
 
@@ -10,8 +10,8 @@
 
 | 组件 | 版本 |
 | --- | --- |
-| `@whale-craft/mc-data-beyond` | **0.1.0** |
-| 配套 `@whale-craft/mineflayer-beyond` | **0.1.0** |
+| `@whale-craft/mc-data-beyond` | **0.1.1** |
+| 配套 `@whale-craft/mineflayer-beyond` | **0.1.1** |
 | 配套插件绑定的 `mineflayer` | 4.39.1 |
 | 静态数据基础 `minecraft-data` | 3.119.0 |
 
@@ -35,7 +35,7 @@
 ## 安装与使用
 
 ```bash
-npm install @whale-craft/mc-data-beyond@0.1.0
+npm install @whale-craft/mc-data-beyond@0.1.1
 ```
 
 ```js
@@ -118,7 +118,7 @@ lib/
 npm test
 ```
 
-0.1.0 包含 12 项自动化测试，覆盖版本清单、数据文件校验、协议阶段、原生类型声明及 26.4.x 协议差异。
+0.1.1 包含 13 项自动化测试，覆盖包清单编码、版本清单、数据文件校验、协议阶段、原生类型声明及 26.4.x 协议差异。
 
 新增版本的数据应包含独立的 `protocol.json`、`version.json` 及需要更新的静态数据。更新 `data/manifest.json` 时同步填写协议号、Data Version、数据基线、原生类型、来源及每个文件的 SHA-256，并使用真实服务端验证协议。
 
@@ -126,18 +126,18 @@ npm test
 
 `ci.yml` 在 master 更新、Pull Request 或手动触发时，使用 Linux / Windows 和 Node.js 18 / 22 / 24 验证数据文件及包内容。
 
-首次发布前，在 GitHub Actions Secrets 配置拥有 `@whale-craft` scope 发布权限、允许 CI 发布的 npm granular access token `NPM_TOKEN`。提交并推送版本源码后，创建对应 tag。
+在 npm 包设置中配置 Trusted Publisher，授权 GitHub Actions 工作流通过 OIDC 发布。提交并推送版本源码后，创建对应 tag。
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
-`publish.yml` 会验证版本、执行测试，并检查 npm tarball 在干净目录中的数据读取。所有检查通过后自动发布，稳定版本使用 `latest`，预发布版本使用 `next`。
+`publish.yml` 会验证版本、执行测试，并检查 npm tarball 的包清单编码和干净目录中的数据读取。所有检查通过后自动发布，稳定版本使用 `latest`，预发布版本使用 `next`。
 
-配套插件的发布依赖本数据包。确认 `npm view @whale-craft/mc-data-beyond@0.1.0 version` 返回目标版本后，即可发布依赖该版本数据包的 mineflayer-beyond。
+配套插件的发布依赖本数据包。确认 `npm view @whale-craft/mc-data-beyond@0.1.1 version` 返回目标版本后，即可发布依赖该版本数据包的 mineflayer-beyond。
 
-首次发布后可在 npm 包设置中配置 Trusted Publisher。GitHub 组织为 `whale-craft-dev`，仓库为 `mc-data-beyond`，Workflow filename 为 `publish.yml`。配置生效后即可移除 `NPM_TOKEN`，使用 OIDC 发布认证。详见 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。
+Trusted Publisher 的 GitHub 组织为 `whale-craft-dev`，仓库为 `mc-data-beyond`，Workflow filename 为 `publish.yml`，允许 `npm publish`。新的绑定需在两天内完成一次成功发布；OIDC 验证成功后即可移除 `NPM_TOKEN`。详见 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。
 
 版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 

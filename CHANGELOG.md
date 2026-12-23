@@ -1,5 +1,11 @@
 # 更新日志
 
+## 0.1.1
+
+- 修复 npm 包中 `package.json` 的 UTF-8 BOM，保证可由严格 JSON 解析器读取。
+- 增加包清单编码回归测试及发布 tarball 的 JSON 校验。
+- 配套 Mineflayer Beyond 更新至 `0.1.1`，Minecraft 版本及数据内容保持一致。
+
 ## 0.1.0
 
 首个版本，提供 Minecraft Java 26.2 至 26.4.1 的协议和版本数据，配套 Mineflayer Beyond 0.1.0。

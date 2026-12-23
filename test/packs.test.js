@@ -2,8 +2,13 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
 
 const data = require('..')
+
+test('package.json 是无 BOM 的有效 JSON', () => {
+  assert.doesNotThrow(() => JSON.parse(readFileSync(require.resolve('../package.json'), 'utf8')))
+})
 
 test('清单里列出的版本按 dataVersion 升序', () => {
   assert.deepEqual(data.versions(), ['26.2', '26.3', '26.4', '26.4.1'])
