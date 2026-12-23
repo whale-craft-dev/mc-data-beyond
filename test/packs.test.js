@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const data = require('..')
 
 test('清单里列出的版本按 dataVersion 升序', () => {
-  assert.deepEqual(data.versions(), ['26.2', '26.3'])
+  assert.deepEqual(data.versions(), ['26.2', '26.3', '26.4', '26.4.1'])
 })
 
 test('每个 pack 的 version.json 与清单一致', () => {
@@ -23,6 +23,8 @@ test('每个 pack 的 version.json 与清单一致', () => {
 test('协议号与已知发布版本对得上', () => {
   assert.equal(data.pack('26.2').protocolVersion, 776)
   assert.equal(data.pack('26.3').protocolVersion, 777)
+  assert.equal(data.pack('26.4').protocolVersion, 778)
+  assert.equal(data.pack('26.4.1').protocolVersion, 779)
   assert.deepEqual(data.pack('26.3').versionJson, {
     version: 777,
     minecraftVersion: '26.3',
@@ -47,6 +49,20 @@ test('26.2 的 login_success 带 sessionId（和正式服一致）', () => {
   assert.ok(fields.some(field => field.name === 'sessionId'))
 })
 
+test('26.2 的实体动作映射使用 minecraft-data 的标准名称', () => {
+  const fields = data.pack('26.2').protocol.play.toServer.types.packet_entity_action[1]
+  const action = fields.find(field => field.name === 'actionId')
+  assert.deepEqual(action.type[1].mappings, {
+    0: 'stop_sleeping',
+    1: 'start_sprinting',
+    2: 'stop_sprinting',
+    3: 'start_riding_jump',
+    4: 'stop_riding_jump',
+    5: 'open_inventory',
+    6: 'start_fall_flying'
+  })
+})
+
 test('26.3 声明了需要运行时补的 entityDelta 原生类型', () => {
   assert.deepEqual(data.pack('26.3').nativeTypes, ['entityDelta'])
   assert.equal(data.pack('26.3').protocol.types.entityDelta, 'native')
@@ -55,7 +71,18 @@ test('26.3 声明了需要运行时补的 entityDelta 原生类型', () => {
 })
 
 test('latest() 返回 dataVersion 最大的版本', () => {
-  assert.equal(data.latest().minecraftVersion, '26.3')
+  assert.equal(data.latest().minecraftVersion, '26.4.1')
+})
+
+test('26.4.x 的注册表复用 26.4，但协议号和 gamerule 请求独立', () => {
+  const main = data.pack('26.4')
+  const patch = data.pack('26.4.1')
+  assert.equal(main.staticData.blocks.length, 1311)
+  assert.ok(main.staticData.registries['minecraft:block'])
+  assert.equal(patch.baseVersion, '26.4')
+  assert.equal(patch.majorVersion, '26.4')
+  assert.deepEqual(patch.nativeTypes, ['entityDeltaV2', 'nullableVarInt'])
+  assert.equal(patch.protocol.play.toServer.types.packet_set_game_rule[1][0].type[1].type[1][0].type, 'varint')
 })
 
 test('未知版本给出生错误信息', () => {

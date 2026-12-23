@@ -13,7 +13,7 @@
       "files": {
         "protocol": {
           "path": "pc/26.2/protocol.json",
-          "sha256": "e19d839857e4fc9faaa829e68736eaab181f21167db1b0449d3abb284b47305d"
+          "sha256": "496db60d401a17f26b2bfd67791575f6ea6622504e737697b25808d211102add"
         },
         "version": {
           "path": "pc/26.2/version.json",
@@ -23,7 +23,8 @@
       "source": {
         "repository": "PrismarineJS/minecraft-data",
         "branch": "pc_26_2",
-        "commit": "282f19b06c7cc98f055c39787acf93904b9587fa"
+        "commit": "282f19b06c7cc98f055c39787acf93904b9587fa",
+        "note": "entity_action 映射名称与 minecraft-data 标准名称对齐，编号不变"
       }
     },
     "26.3": {
@@ -35,7 +36,9 @@
       "baseVersion": "26.1",
       "chunkBase": "1.18",
       "physicsBase": "26.1",
-      "nativeTypes": ["entityDelta"],
+      "nativeTypes": [
+        "entityDelta"
+      ],
       "files": {
         "protocol": {
           "path": "pc/26.3/protocol.json",
@@ -52,6 +55,166 @@
         "commit": "312f3cada17a7d9e2e1a1834fe26f17296163096",
         "pullRequest": 1345,
         "note": "PR #1345（stacked on #1301）的协议修正 + 生成数据"
+      }
+    },
+    "26.4": {
+      "minecraftVersion": "26.4",
+      "protocolVersion": 778,
+      "dataVersion": 5136,
+      "majorVersion": "26.4",
+      "releaseType": "release",
+      "chunkBase": "1.18",
+      "physicsBase": "26.1",
+      "nativeTypes": [
+        "entityDeltaV2",
+        "nullableVarInt"
+      ],
+      "baseVersion": "26.1",
+      "files": {
+        "protocol": {
+          "path": "pc/26.4/protocol.json",
+          "sha256": "819da6d0254e56733c992fb0cfc4db57f72d6ea30f7f50c82eacb6c9297d4470"
+        },
+        "version": {
+          "path": "pc/26.4/version.json",
+          "sha256": "11e15ef0642b1cf53453a108a558613102d1d309bc3cb2c6e14c30ac3cd555c0"
+        }
+      },
+      "staticData": {
+        "attributes": {
+          "path": "pc/26.4/attributes.json",
+          "sha256": "ccd2e17df0528fb9954c4f8fb1626fe9ff1d1c8e36b2484ab126179b10de5df2"
+        },
+        "biomes": {
+          "path": "pc/26.4/biomes.json",
+          "sha256": "292e45f4cc656e90f35f4086a454f5863f96a86bc4ae7af4410d8d86f2bd7dbd"
+        },
+        "blockCollisionShapes": {
+          "path": "pc/26.4/blockCollisionShapes.json",
+          "sha256": "7317013856211f28dbf9d8d8da54cfb64eeef9f49b88c08c0481e48826398d5e"
+        },
+        "blockLoot": {
+          "path": "pc/26.4/blockLoot.json",
+          "sha256": "877b58feff0467a09f2fcce201b7309c8cd3b5c0ea14858f75593aa10103bdcd"
+        },
+        "blocks": {
+          "path": "pc/26.4/blocks.json",
+          "sha256": "bf0aae01156aa0df440f177f15376ab99c6fc13dbe5a926376051495e988cb8d"
+        },
+        "commands": {
+          "path": "pc/26.4/commands.json",
+          "sha256": "18e1e001be300dfbd4877d24d95ce2e5323e07af603dc1ec0d8a8c70ac5e93a7"
+        },
+        "effects": {
+          "path": "pc/26.4/effects.json",
+          "sha256": "e9bae009780c689d322b7fab0945a9a9b3b80d5a05eb4f49407bfcc7ce71abc1"
+        },
+        "enchantments": {
+          "path": "pc/26.4/enchantments.json",
+          "sha256": "b7f880fecfb25a1b4e590dc69ee0d0dd82358ca8321743fc9deca36a3fd9b39e"
+        },
+        "entities": {
+          "path": "pc/26.4/entities.json",
+          "sha256": "b4e3f99d74edfbd67e385992e5d24b8d9e98642ef4c78935ed62b2b6287d0a2f"
+        },
+        "entityLoot": {
+          "path": "pc/26.4/entityLoot.json",
+          "sha256": "55ec25ac91f84660b991e56fb1e1df23b0067df7e39afd35e2733b6ab4e9f166"
+        },
+        "foods": {
+          "path": "pc/26.4/foods.json",
+          "sha256": "45d4493755a51f0becd7b5765d38cbf1057e6444e6c28b6b3b48f77136cdfa88"
+        },
+        "instruments": {
+          "path": "pc/26.4/instruments.json",
+          "sha256": "f745825f467d804ae66592c4db99e51ab1f9b64a2f710b9d33524d3dd74b5824"
+        },
+        "items": {
+          "path": "pc/26.4/items.json",
+          "sha256": "22c55706c8ca0cfac0234cbc8e52bc176853a4e1ce904fb78fa70b2dfaac6d25"
+        },
+        "language": {
+          "path": "pc/26.4/language.json",
+          "sha256": "067a22b1e189db5c36bcd8e4295782ee2df1376e9245e544fa60d9d7e23917fd"
+        },
+        "loginPacket": {
+          "path": "pc/26.4/loginPacket.json",
+          "sha256": "db7015717c2dc18badcbc31c6f1197b40eec45ef594d750a70dbf3cb880d6c1b"
+        },
+        "mapIcons": {
+          "path": "pc/26.4/mapIcons.json",
+          "sha256": "6b06e60cd6e6d80947d66f8b883fb68ad57ead1e1c39fb304715a02027e9f492"
+        },
+        "materials": {
+          "path": "pc/26.4/materials.json",
+          "sha256": "04143525b3d2e8e19f320548d14ad039002f36ec6f35e6547541982d80eb6e7a"
+        },
+        "particles": {
+          "path": "pc/26.4/particles.json",
+          "sha256": "f4203a830a7cf4ea08bb5333afeddb907925e0caecbba407eab046a9912b9d9d"
+        },
+        "recipes": {
+          "path": "pc/26.4/recipes.json",
+          "sha256": "a9f1cc0733fc925a954571b105e3d70d9ad6cae656900a9808167cf481e8ae3a"
+        },
+        "registries": {
+          "path": "pc/26.4/registries.json",
+          "sha256": "de18f1950162ddd3546d9d0e1b6adf9160b471f70773b196a3a632c7ed88c8d3"
+        },
+        "sounds": {
+          "path": "pc/26.4/sounds.json",
+          "sha256": "a574b7a4a0fc22f3e6fd6c01509a59d90099515b401318c87314917bc284b5ad"
+        },
+        "tints": {
+          "path": "pc/26.4/tints.json",
+          "sha256": "f03b4fd2e224ceaef387f9c638fda7dcc05c02804b60cfae94d70d2ff57c51c5"
+        },
+        "vanillaRecipes": {
+          "path": "pc/26.4/vanillaRecipes.json",
+          "sha256": "2d0f5986e85711e1f1cca2f85c3acf7fc70cfacf0ec5a413d16f7792d6196de1"
+        },
+        "windows": {
+          "path": "pc/26.4/windows.json",
+          "sha256": "4b3c77daa3f6b6d583b3191cd43a0e2383a682ae46679e61f66ea2017306d25f"
+        }
+      },
+      "source": {
+        "repository": "VolmitSoftware/minecraft-data",
+        "branch": "multiplexor-26.4",
+        "commit": "a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8",
+        "pullRequest": 1359,
+        "note": "26.4 的生成数据和协议修正；官方 26.4/26.4.1 的数据生成器报告已交叉核对"
+      }
+    },
+    "26.4.1": {
+      "minecraftVersion": "26.4.1",
+      "protocolVersion": 779,
+      "dataVersion": 5141,
+      "majorVersion": "26.4",
+      "releaseType": "release",
+      "chunkBase": "1.18",
+      "physicsBase": "26.1",
+      "nativeTypes": [
+        "entityDeltaV2",
+        "nullableVarInt"
+      ],
+      "baseVersion": "26.4",
+      "files": {
+        "protocol": {
+          "path": "pc/26.4.1/protocol.json",
+          "sha256": "f14f02ef638e05a0bfe4b0be01899738504d5f41d2fb879053ab13bca212d0ba"
+        },
+        "version": {
+          "path": "pc/26.4.1/version.json",
+          "sha256": "97fb009f4618166e1096b246ae40495ad77fa574e68862eeb299206e44e21d34"
+        }
+      },
+      "source": {
+        "repository": "VolmitSoftware/minecraft-data",
+        "branch": "multiplexor-26.4",
+        "commit": "a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8",
+        "pullRequest": 1359,
+        "note": "基于 26.4 的协议和注册表；26.4.1 官方 packet report 与 26.4 一致，ServerboundSetGameRulePacket 改为 GAME_RULE 注册表 ID"
       }
     }
   }
