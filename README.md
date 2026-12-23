@@ -1,103 +1,176 @@
-# @whale-craft/mc-data-beyond
+# mc-data-beyond
 
-mineflayer 生态的**版本数据包**：把 `minecraft-data` 还没收录的 Minecraft 版本（协议定义、版本号、数据基线）以纯数据的形式独立带进来。
+**当前版本 `0.1.0` · Minecraft Java 版本数据包**
 
-它不依赖、也不修改 `minecraft-data`。把数据注册进 `minecraft-data` 是使用方的事 —— 见 [`@whale-craft/mineflayer-beyond`](https://github.com/whale-craft-dev/mineflayer-beyond)。
+`@whale-craft/mc-data-beyond` 提供 minecraft-data 尚未收录的 Java 版 Minecraft 协议和静态数据，为 [mineflayer-beyond](https://github.com/whale-craft-dev/mineflayer-beyond) 的运行时兼容层提供统一数据源。
 
-## 为什么需要它
+项目采用 CommonJS，支持 **Node.js 18 或更高版本**，无需 npm 运行时依赖。
 
-`minecraft-data` 的版本数据跟着上游 PR 走，合并和发布都有延迟。截至本包发布时：
+## 版本对应关系
 
-- Mojang 已发布 **26.4.1**（协议号 779）。
-- 本插件使用的发布版 `minecraft-data@3.119.0` 完整 Java 数据到 **26.1**。
-- 26.2 至 26.4.1 的数据由本包补充。
+| 组件 | 版本 |
+| --- | --- |
+| `@whale-craft/mc-data-beyond` | **0.1.0** |
+| 配套 `@whale-craft/mineflayer-beyond` | **0.1.0** |
+| 配套插件绑定的 `mineflayer` | 4.39.1 |
+| 静态数据基础 `minecraft-data` | 3.119.0 |
 
-`mineflayer` 的 `testedVersions` 同样停在 26.1，于是新版本连「被认识」都做不到。这个包只负责一件事：**把缺的那部分数据准备好**，怎么接进去由插件决定。
+本数据包以 minecraft-data 26.1 的既有数据为基础，补充 26.2 至 26.4.1 正式版。实际连接、协议原生类型注册及玩法兼容由配套插件完成。
 
-## 内容
+## 收录的 Minecraft Java 版本
 
+| Minecraft Java | 协议号 | Data Version | `baseVersion` | 所需原生类型 |
+| --- | ---: | ---: | --- | --- |
+| 26.2 | 776 | 4903 | 26.1 | — |
+| 26.3 | 777 | 5023 | 26.1 | `entityDelta` |
+| 26.4 | 778 | 5136 | 26.1 | `entityDeltaV2`、`nullableVarInt` |
+| **26.4.1** | **779** | **5141** | 26.4 | `entityDeltaV2`、`nullableVarInt` |
+
+- 26.2、26.3 提供独立的协议和版本定义，复用 26.1 静态数据。
+- 26.4 提供 24 个独立静态数据文件，包括 1,311 种方块及物品、实体、生物群系、注册表等数据。
+- 26.4.1 复用 26.4 的静态数据，同时携带协议 779 的独立协议和版本文件。
+
+数据包当前收录四个正式版本。快照及预发布版尚未收录。
+
+## 安装与使用
+
+```bash
+npm install @whale-craft/mc-data-beyond@0.1.0
 ```
-data/
-  manifest.json          # 版本清单：协议号、dataVersion、数据基线、原生类型、来源 commit、文件 sha256
-  pc/26.2/protocol.json  # 协议编解码定义（约 330 KB）
-  pc/26.2/version.json   # 协议号 776
-  pc/26.3/protocol.json  # 协议号 777（含 entityDelta 原生类型声明）
-  pc/26.3/version.json
-  pc/26.4/               # 协议 778、完整注册表及静态数据
-  pc/26.4.1/protocol.json # 协议 779，独立 gamerule 请求布局
-  pc/26.4.1/version.json
-```
-
-26.2、26.3 的静态数据通过 `baseVersion` 复用 26.1。26.4 的方块、物品、实体和其他注册表发生变化，清单通过 `staticData` 提供独立数据。26.4.1 和 26.4 的官方静态注册表及方块状态报告一致，因此复用 26.4 的静态数据。
-
-## 用法
 
 ```js
 const data = require('@whale-craft/mc-data-beyond')
 
-data.versions()        // ['26.2', '26.3', '26.4', '26.4.1']
-data.pack('26.4')      // { minecraftVersion, protocolVersion: 778, dataVersion, baseVersion, nativeTypes, protocol, versionJson, staticData, source }
-data.latest()          // 26.4.1 的 pack
+console.log(data.versions())
+// [ '26.2', '26.3', '26.4', '26.4.1' ]
+
+const pack = data.pack('26.4')
+console.log(pack.protocolVersion) // 778
+console.log(pack.staticData.blocks.length) // 1311
+
+console.log(data.latest().minecraftVersion) // 26.4.1
 ```
 
-`pack()` 第一次读取时会做三件事：校验文件 sha256、校验 `version.json` 与清单一致、确认 `protocol.json` 含全部状态段。任何一项不对都会直接抛错，避免把坏数据接进游戏。
+### API
 
-## 小版本（26.3.1 这种）
+| API | 说明 |
+| --- | --- |
+| `schema` | 数据清单的 schema 版本，目前为 `1`。 |
+| `versions()` | 按 Data Version 升序返回收录的正式版本。 |
+| `pack(version)` | 获取指定版本的数据包，首次读取时进行校验并缓存。未知版本会抛出错误。 |
+| `packs()` | 获取全部已收录的数据包。 |
+| `latest()` | 获取 Data Version 最大的数据包。 |
+| `manifest` | 原始版本清单，包含协议号、来源和文件哈希等信息。 |
 
-补丁版本通常沿用 major 版本的协议号。自动探测按协议号反查，所以**服务器是 26.3.1 也会被识别成 26.3 并正常连接**；显式写 `version: '26.3.1'` 时，插件会把它折成 `26.3`。
+数据包包含以下主要字段。
 
-26.4.1 使用独立的协议号 779，拥有自己的 pack。`baseVersion` 指向 26.4，复用静态数据。
+- 版本信息：`minecraftVersion`、`majorVersion`、`protocolVersion`、`dataVersion`、`releaseType`。
+- 数据基线：`baseVersion`、`chunkBase`、`physicsBase`。
+- 数据内容：`protocol`、`versionJson`、`staticData`、`nativeTypes`。
+- 数据来源：`source`。
 
-## 加一个新版本
+`staticData` 包含该版本独立提供的静态数据。对于复用其他版本的数据包，使用方需根据 `baseVersion` 获取继承的数据。数据包及清单应作为只读数据使用。
 
-1. 拿到该版本的 `protocol.json` / `version.json`（上游分支/PR，或自己用 `minecraft-data` 的工具生成）；
-2. **用真实服务端验证过**再放进来 —— 上游分支不等于正式版，26.3 就踩过这个坑；
-3. 放到 `data/pc/<version>/`；
-4. 在 `data/manifest.json` 里加一条，填写 `protocolVersion`、`dataVersion`、`baseVersion`、`chunkBase` / `physicsBase`、`nativeTypes`、`source`、各文件的 `sha256`。需要独立静态数据时添加 `staticData` 清单；
-5. `npm test` —— 清单与文件的一致性由测试和运行时双重校验。
+## 目录结构
 
-## 数据来源
+```text
+data/
+  manifest.json
+  pc/26.2/
+    protocol.json
+    version.json
+  pc/26.3/
+    protocol.json
+    version.json
+  pc/26.4/
+    protocol.json
+    version.json
+    blocks.json
+    items.json
+    entities.json
+    registries.json
+    ...其他静态数据
+  pc/26.4.1/
+    protocol.json
+    version.json
+lib/
+  packs.js
+```
 
-26.3 的正式版协议和上游 `pc_26_3` 分支**对不上**（分支是 26.3 快照时期的布局：包 id 整体偏移、`login_success` 少 `sessionId`、实体移动还按旧的扁平 delta 编码）。实际可用的数据来自上游 PR：
+每个数据文件在 `manifest.json` 中记录 SHA-256、来源仓库及对应版本信息。`pack()` 在首次读取时校验文件哈希、协议号、版本标识和协议阶段是否齐全。
 
-| 内容 | 来源 | commit |
+## 数据来源与校正
+
+| Minecraft Java | 来源 | 固定提交 |
 | --- | --- | --- |
-| 26.2 协议数据 | `PrismarineJS/minecraft-data` 分支 `pc_26_2` | `282f19b0` |
-| 26.3 协议数据 | `suisarbre/minecraft-data` 分支 `port-26.3`（PR #1345，stacked on #1301） | `312f3cad` |
-| 26.4 协议和静态数据 | `VolmitSoftware/minecraft-data` 分支 `multiplexor-26.4`（[PR #1359](https://github.com/PrismarineJS/minecraft-data/pull/1359)） | `a2dc0aed` |
-| 26.4.1 协议 | 基于 26.4，核对官方 26.4.1 数据生成器报告和 `ServerboundSetGameRulePacket` | 本包修正 |
+| 26.2 | [PrismarineJS/minecraft-data · pc_26_2](https://github.com/PrismarineJS/minecraft-data/pull/1219) | `282f19b0` |
+| 26.3 | [suisarbre/minecraft-data · port-26.3](https://github.com/PrismarineJS/minecraft-data/pull/1345) | `312f3cad` |
+| 26.4 | [VolmitSoftware/minecraft-data · multiplexor-26.4](https://github.com/PrismarineJS/minecraft-data/pull/1359) | `a2dc0aed` |
+| 26.4.1 | 基于 26.4 的数据，结合 26.4.1 原版服务端报告和协议检查修正 | `a2dc0aed` + 本包修正 |
 
-26.2 的 `entity_action` 统一使用 minecraft-data 的标准动作名称，与 mineflayer 4.39.1 一致，动作编号保持不变。
+重要的本地协议修正包括 26.2 的实体动作映射标准化，以及 26.4.1 中 `ServerboundSetGameRulePacket.Entry` 使用 GAME_RULE 注册表 ID 的布局变化。
 
-26.3 的协议声明了原生类型 `entityDelta`（新的分级实体移动编码），当前 `minecraft-protocol@1.68.0` 还没有实现（上游 PR #1538 / #1553）。清单里的 `nativeTypes` 就是在告诉插件「这个版本需要运行时补这个类型」。
+官方 26.4 和 26.4.1 数据生成器的 `packets.json`、`blocks.json`、`registries.json`、`commands.json` 报告已逐字节核对一致。两个版本都已通过配套插件的原版离线服务器连接和常用玩法验证。
 
-26.4.x 声明 `entityDeltaV2` 和 `nullableVarInt` 原生类型。官方 26.4 与 26.4.1 的 `packets.json`、`blocks.json`、`registries.json` 和 `commands.json` 报告逐字节一致。26.4.1 更改了 `ServerboundSetGameRulePacket.Entry`，使用 GAME_RULE 注册表 ID。两个版本均经过本地原版离线服务器登录验证。
+## 开发与测试
 
-## 数据来源与许可
+```bash
+npm test
+```
 
-`minecraft-data` 以 MIT 许可发布；本包沿用 MIT（见 `LICENSE`）。协议数据描述的是 Mojang 的网络协议格式，不含游戏代码或素材。
+0.1.0 包含 12 项自动化测试，覆盖版本清单、数据文件校验、协议阶段、原生类型声明及 26.4.x 协议差异。
 
-上游合并后，对应版本可以从这里删掉，插件会优先使用 `minecraft-data` 自带的数据。
+新增版本的数据应包含独立的 `protocol.json`、`version.json` 及需要更新的静态数据。更新 `data/manifest.json` 时同步填写协议号、Data Version、数据基线、原生类型、来源及每个文件的 SHA-256，并使用真实服务端验证协议。
 
-## GitHub CI 与 npm 发布
+## CI 与 npm 发布
 
-`ci.yml` 在 master 更新、Pull Request 或手动触发时，使用 Linux / Windows 和 Node.js 18 / 22 / 24 校验所有数据包和 npm 打包结果。
+`ci.yml` 在 master 更新、Pull Request 或手动触发时，使用 Linux / Windows 和 Node.js 18 / 22 / 24 验证数据文件及包内容。
 
-`publish.yml` 在推送 `v*` tag 时触发，也可选择对应 tag 手动运行。它校验 tag 与 `package.json` 版本一致，运行测试并安装生成的 tarball 验证 SHA256 及数据读取，再把同一个经过验证的包发布到 npm，稳定版本使用 `latest`，预发布版本使用 `next`。
-
-首次发布前，应在 GitHub 仓库的 Actions Secrets 中添加有 `@whale-craft` scope 发布权限的 granular token `NPM_TOKEN`，并允许其在 CI 中发布。提交并推送代码之后，执行：
+首次发布前，在 GitHub Actions Secrets 配置拥有 `@whale-craft` scope 发布权限、允许 CI 发布的 npm granular access token `NPM_TOKEN`。提交并推送版本源码后，创建对应 tag。
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-确认 `npm view @whale-craft/mc-data-beyond@0.1.0 version` 返回目标版本后，再发布依赖该版本的 `mineflayer-beyond`。
+`publish.yml` 会验证版本、执行测试，并检查 npm tarball 在干净目录中的数据读取。所有检查通过后自动发布，稳定版本使用 `latest`，预发布版本使用 `next`。
 
-首次发布完成后，可在 npm 包设置中配置 Trusted Publisher，GitHub 组织为 `whale-craft-dev`、Repository 为 `mc-data-beyond`、Workflow filename 为 `publish.yml`，允许 `npm publish`。之后移除仓库的 `NPM_TOKEN`，采用 OIDC 发布认证。参见 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。
+配套插件的发布依赖本数据包。确认 `npm view @whale-craft/mc-data-beyond@0.1.0 version` 返回目标版本后，即可发布依赖该版本数据包的 mineflayer-beyond。
 
-## 边界
+首次发布后可在 npm 包设置中配置 Trusted Publisher。GitHub 组织为 `whale-craft-dev`，仓库为 `mc-data-beyond`，Workflow filename 为 `publish.yml`。配置生效后即可移除 `NPM_TOKEN`，使用 OIDC 发布认证。详见 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。
 
-- 只支持**正式版**，且只收录用真实服务端验证过的版本。
-- 快照（如 26.4-snapshot-7）协议号是 `1073742xxx` 且每两周变一次，没有稳定来源，暂不收录。
-- 只解决「数据缺失」，不解决行为差异；行为差异（如 26.3 的 `entityDelta`、mineflayer 的字段名）由插件侧的兼容层处理。
+版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## AI 使用声明
+
+本项目大量代码由 AI 生成。作者不保证代码的安全性与可靠性，也不对人工审查作出任何承诺。使用或衍生开发即表示你已知情并自行承担相关风险，同时遵守项目许可证与贡献指南。
+
+项目作者不对使用本项目代码产生的安全问题或其他问题负责，只是接受相关反馈，并在能力范围内优化和修复，不承诺响应时间或修复结果。但是，有意制造漏洞、注入后门甚至实施攻击的情况，不适用此条免责。
+
+项目积极接受人工编写和 AI 生成等各种形式的贡献，同时保留视具体情况接受或拒绝贡献的权利。我们坚决反对人身攻击、歧视、骚扰，以及因开发方式不同而进行的极端批判。是否使用 AI，不应成为攻击他人的理由。
+
+在适用法律允许的范围内，项目按具体开源许可证发布。贡献者提交内容即确认其有权按该项目许可证发布相关内容。AI 生成内容的可版权性因法域而异，本项目不对其版权归属作额外保证。特殊情况另行说明。
+
+### AI 模型与工具
+
+我们在此统一公示开发过程中使用的 AI 模型与相关工具。我们没有在代码注释、提交信息中，或按贡献者、子模块逐一标注相关信息的承诺和要求。
+
+由于模型具体版本可能未知、开发工具版本不固定，也可能频繁更换或短期使用某些模型和工具，公示信息不能保证完全准确、毫无遗漏，恕不另行声明。
+
+贡献者提交的更改达到一定规模时，需要更新此处信息，声明自己新使用的模型和工具。较小更改无需专门声明，以保证信息的纯净性和精简性。
+
+**模型：**
+
+- DeepSeek V4.1 Flash
+- GPT-6.2 Sol
+
+**工具：**
+
+- DeepSeek Harness
+- Codex
+
+（最后更新：2026.12.23）
+
+## 许可
+
+本项目采用 [MIT 许可证](LICENSE)。数据及协议定义来源于 MIT 许可的 [PrismarineJS/minecraft-data](https://github.com/PrismarineJS/minecraft-data) 及相关贡献分支，具体来源见版本清单。

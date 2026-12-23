@@ -29,6 +29,7 @@
     "lib",
     "data",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
